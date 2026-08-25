@@ -2,12 +2,12 @@
 Usage:
   .\commit-changes.ps1 -Message "your commit message" [-Push]
 
-This script stages the files changed by the email work, commits them with the provided message,
+This script stages the files changed by the inquiry and email work, commits them with the provided message,
 and optionally pushes. It requires `git` to be installed and available in PATH.
 #>
 
 param(
-  [string]$Message = "chore: configure email test endpoint and README",
+  [string]$Message = "fix: support admin inquiry form actions",
   [switch]$Push
 )
 
@@ -19,9 +19,10 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 }
 
 $files = @(
+  "app/api/inquiries/route.ts",
+  "README.md",
   "app/api/contact/route.ts",
   "app/api/email/test/route.ts",
-  "README.md",
   ".env.local.example"
 )
 

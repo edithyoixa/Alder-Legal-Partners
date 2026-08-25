@@ -1,19 +1,46 @@
 import { NextResponse } from "next/server";
 import { addInquiry, readInquiries, updateInquiryStatus, type InquiryType } from "@/lib/inquiry-store";
 
+type InquiryAction = "approve" | "reject" | "invoice";
+
+async function readRequestBody(request: Request): Promise<Record<string, unknown>> {
+  if (request.headers.get("content-type")?.includes("application/json")) {
+    const body = await request.json();
+    return body && typeof body === "object" ? body as Record<string, unknown> : {};
+  }
+
+  const formData = await request.formData();
+  return Object.fromEntries(formData.entries());
+}
+
+function isInquiryAction(action: string): action is InquiryAction {
+  return action === "approve" || action === "reject" || action === "invoice";
+}
+
 export async function GET() {
   const inquiries = await readInquiries();
   return NextResponse.json({ inquiries });
 }
 
 export async function POST(request: Request) {
-  const body = await request.json();
+  let body: Record<string, unknown>;
+
+  try {
+    body = await readRequestBody(request);
+  } catch {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
   const action = String(body.action || "").trim();
   const id = String(body.id || "").trim();
 
-  if (id && (action === "approve" || action === "reject" || action === "invoice")) {
-    const updated = await updateInquiryStatus(id, action as "approve" | "reject" | "invoice");
+  if (id && isInquiryAction(action)) {
+    const updated = await updateInquiryStatus(id, action);
     return NextResponse.json({ ok: true, inquiries: updated });
+  }
+
+  if (id) {
+    return NextResponse.json({ error: "Invalid inquiry action" }, { status: 400 });
   }
 
   const inquiryType = (String(body.inquiryType || "general").trim() as InquiryType) || "general";
@@ -39,7 +66,14 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const body = await request.json();
+  let body: Record<string, unknown>;
+
+  try {
+    body = await readRequestBody(request);
+  } catch {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
   const id = String(body.id || "").trim();
   const action = String(body.action || "approve").trim();
 
@@ -47,6 +81,10 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Missing inquiry id" }, { status: 400 });
   }
 
-  const updated = await updateInquiryStatus(id, action as "approve" | "reject" | "invoice");
+  if (!isInquiryAction(action)) {
+    return NextResponse.json({ error: "Invalid inquiry action" }, { status: 400 });
+  }
+
+  const updated = await updateInquiryStatus(id, action);
   return NextResponse.json({ ok: true, inquiries: updated });
 }
