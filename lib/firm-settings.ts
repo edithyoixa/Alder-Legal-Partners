@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
-import { Redis } from "@upstash/redis";
+import { createClient, type RedisClientType } from "redis";
 import { firm } from "@/lib/data";
 
 export type FirmSettings = {
@@ -9,12 +9,19 @@ export type FirmSettings = {
 
 const STORE_PATH = path.join(process.cwd(), "lib", "firm-settings.json");
 const SETTINGS_KEY = "alder:firm-settings";
-const redis = process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN
-  ? new Redis({
-      url: process.env.KV_REST_API_URL,
-      token: process.env.KV_REST_API_TOKEN,
-    })
-  : null;
+let redis: RedisClientType | null = null;
+let redisConnection: Promise<RedisClientType> | null = null;
+
+async function getRedis() {
+  if (!process.env.REDIS_URL) return null;
+  if (redis?.isReady) return redis;
+  if (!redisConnection) {
+    redis = createClient({ url: process.env.REDIS_URL });
+    redis.on("error", (error) => console.error("Firm settings Redis error:", error));
+    redisConnection = redis.connect().then(() => redis as RedisClientType);
+  }
+  return redisConnection;
+}
 
 async function ensureStore() {
   try {
@@ -26,9 +33,11 @@ async function ensureStore() {
 }
 
 export async function readFirmSettings(): Promise<FirmSettings> {
-  if (redis) {
-    const settings = await redis.get<Partial<FirmSettings>>(SETTINGS_KEY);
-    if (settings?.phone?.trim()) return { phone: settings.phone.trim() };
+  const redisClient = await getRedis();
+  if (redisClient) {
+    const settings = await redisClient.get(SETTINGS_KEY);
+    const parsed = settings ? JSON.parse(settings) as Partial<FirmSettings> : null;
+    if (parsed?.phone?.trim()) return { phone: parsed.phone.trim() };
     return { phone: firm.phone };
   }
 
@@ -47,8 +56,9 @@ export async function readFirmSettings(): Promise<FirmSettings> {
 }
 
 export async function writeFirmSettings(settings: FirmSettings) {
-  if (redis) {
-    await redis.set(SETTINGS_KEY, settings);
+  const redisClient = await getRedis();
+  if (redisClient) {
+    await redisClient.set(SETTINGS_KEY, JSON.stringify(settings));
     return;
   }
 
