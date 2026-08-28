@@ -2,8 +2,8 @@ export const firm = {
   name: "Alder Legal Partners",
   shortName: "Alder",
   tagline: "Family, Employment & Civil Litigation Law Firm",
-  phone: "555-201-4477",
-  phoneHref: "tel:5552014477",
+  phone: "213-374-2390",
+  phoneHref: "tel:2133742390",
   email: "intake@alderlegalpartners.com",
   addressShort: "Serving clients across the Pacific Northwest",
 };
