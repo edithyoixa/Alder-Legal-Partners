@@ -1,7 +1,9 @@
 import { CTAButton } from "@/components/ui";
-import { firm } from "@/lib/data";
+import { readFirmSettings } from "@/lib/firm-settings";
 
-export default function Process() {
+export default async function Process() {
+  const settings = await readFirmSettings();
+
   return (
     <section className="bg-forest py-20 text-cream">
       <div className="mx-auto max-w-3xl px-6 text-center">
@@ -22,7 +24,7 @@ export default function Process() {
         </p>
         <div className="mt-8">
           <CTAButton href="/contact">
-            Call {firm.phone} or Book Online
+            Call {settings.phone} or Book Online
           </CTAButton>
         </div>
       </div>

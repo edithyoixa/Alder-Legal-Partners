@@ -5,17 +5,21 @@ import Link from "next/link";
 import PageBanner from "@/components/PageBanner";
 import { CTAButton, SectionHeading } from "@/components/ui";
 import { blogPosts, cases, lawyers, offices, practiceAreas, firm } from "@/lib/data";
+import { readFirmSettings } from "@/lib/firm-settings";
 
 export const metadata: Metadata = {
   title: `Admin | ${firm.name}`,
 };
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ updated?: string }> }) {
   const cookieStore = await cookies();
   const authCookie = cookieStore.get("admin-auth");
   if (!authCookie?.value) {
     redirect("/admin/login");
   }
+
+  const settings = await readFirmSettings();
+  const params = await searchParams;
 
   return (
     <>
@@ -69,6 +73,14 @@ export default async function AdminPage() {
                   <p className="text-sm font-semibold text-forest-dark">Primary tagline</p>
                   <p className="mt-2 text-base text-forest-dark">{firm.tagline}</p>
                 </div>
+                <form action="/api/admin/settings" method="post" className="rounded-3xl bg-cream/80 p-4">
+                  <label htmlFor="firm-phone" className="text-sm font-semibold text-forest-dark">Firm phone</label>
+                  <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+                    <input id="firm-phone" name="phone" type="tel" defaultValue={settings.phone} required className="min-w-0 flex-1 rounded-full border border-line bg-paper px-4 py-2 text-base text-forest-dark outline-none focus:border-forest" />
+                    <button type="submit" className="rounded-full bg-forest px-5 py-2 text-sm font-medium text-cream hover:bg-forest-light">Save phone</button>
+                  </div>
+                  {params.updated === "phone" && <p className="mt-2 text-sm text-forest">Phone number updated.</p>}
+                </form>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-3xl bg-cream/80 p-4">
                     <p className="text-sm font-semibold text-forest-dark">Offices</p>

@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { firm, practiceAreas, offices } from "@/lib/data";
+import { phoneHref, readFirmSettings } from "@/lib/firm-settings";
 import { IconPhone, IconPin, IconMail } from "./icons";
 
-export default function Footer() {
+export default async function Footer() {
+  const settings = await readFirmSettings();
+
   return (
     <footer className="bg-forest-dark text-cream/80">
       <div className="mx-auto max-w-6xl px-6 py-16">
@@ -49,7 +52,7 @@ export default function Footer() {
             <ul className="space-y-3 text-sm">
               <li className="flex items-center gap-2">
                 <IconPhone className="h-4 w-4 text-gold" />
-                <a href={firm.phoneHref} className="hover:text-gold-light">{firm.phone}</a>
+                <a href={phoneHref(settings.phone)} className="hover:text-gold-light">{settings.phone}</a>
               </li>
               <li className="flex items-center gap-2">
                 <IconMail className="h-4 w-4 text-gold" />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import PageBanner from "@/components/PageBanner";
 import { CTAButton, LinkArrow, SectionHeading } from "@/components/ui";
 import { cases, blogPosts, practiceAreas, lawyers, firm } from "@/lib/data";
+import { readFirmSettings } from "@/lib/firm-settings";
 
 export function generateStaticParams() {
   return practiceAreas.map((pa) => ({ slug: pa.slug }));
@@ -26,6 +27,7 @@ export default async function PracticeAreaPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const settings = await readFirmSettings();
   const pa = practiceAreas.find((p) => p.slug === slug);
   if (!pa) notFound();
 
@@ -120,7 +122,7 @@ export default async function PracticeAreaPage({
           </p>
           <div className="mt-6">
             <CTAButton href="/contact">
-              Call {firm.phone} or Contact Us
+              Call {settings.phone} or Contact Us
             </CTAButton>
           </div>
         </div>
