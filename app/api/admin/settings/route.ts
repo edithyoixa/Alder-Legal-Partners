@@ -21,11 +21,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter a valid phone number." }, { status: 400 });
   }
 
-  try {
-    await writeFirmSettings({ phone });
-  } catch (error) {
-    console.error("Firm settings save error:", error);
-  }
-
+  await writeFirmSettings({ phone });
   return NextResponse.redirect(new URL("/admin?updated=phone", request.url));
 }
