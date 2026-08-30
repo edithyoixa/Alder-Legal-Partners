@@ -53,5 +53,10 @@ export function isValidAdminSession(value?: string) {
 }
 
 export function isSameOrigin(request: Request) {
-  return request.headers.get("origin") === new URL(request.url).origin;
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  const forwardedProtocol = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const protocol = forwardedProtocol || new URL(request.url).protocol.slice(0, -1);
+
+  return Boolean(origin && host && origin === `${protocol}://${host}`);
 }
