@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import VisitNotifier from "@/components/VisitNotifier";
 import { firm } from "@/lib/data";
 import "./globals.css";
 
@@ -29,6 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${fraunces.variable} ${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-cream text-ink">
+        <VisitNotifier />
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

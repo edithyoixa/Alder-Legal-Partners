@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
-import { createClient, type RedisClientType } from "redis";
 import { firm } from "@/lib/data";
+import { getRedis } from "@/lib/redis";
 
 export type FirmSettings = {
   phone: string;
@@ -9,20 +9,6 @@ export type FirmSettings = {
 
 const STORE_PATH = path.join(process.cwd(), "lib", "firm-settings.json");
 const SETTINGS_KEY = "alder:firm-settings";
-let redis: RedisClientType | null = null;
-let redisConnection: Promise<RedisClientType> | null = null;
-
-async function getRedis() {
-  if (!process.env.REDIS_URL) return null;
-  if (redis?.isReady) return redis;
-  if (!redisConnection) {
-    redis = createClient({ url: process.env.REDIS_URL });
-    redis.on("error", (error) => console.error("Firm settings Redis error:", error));
-    redisConnection = redis.connect().then(() => redis as RedisClientType);
-  }
-  return redisConnection;
-}
-
 async function ensureStore() {
   try {
     await fs.access(STORE_PATH);
