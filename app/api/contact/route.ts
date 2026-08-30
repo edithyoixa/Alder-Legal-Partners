@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { firm } from "@/lib/data";
+import { addInquiry } from "@/lib/inquiry-store";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
@@ -154,6 +155,10 @@ export async function POST(request: Request) {
   }
 
   try {
+    await addInquiry({
+      name, company, email, phone, inquiryType: inquiryType === "contract" || inquiryType === "nda" ? inquiryType : "general",
+      timeline, signerName, signatureMethod, message,
+    });
     const emailTemplate = buildEmailTemplate({
       name,
       company,

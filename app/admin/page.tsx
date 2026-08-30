@@ -99,6 +99,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <div className="mt-6 grid gap-4">
                 {[
                   { label: "Review inquiries and approvals", href: "/admin/inquiries" },
+                  { label: "Edit response catalog", href: "/admin/responses" },
                   { label: "View practice area content", href: "/practice-areas" },
                   { label: "View attorney profiles", href: "/lawyers" },
                   { label: "View case studies", href: "/cases" },

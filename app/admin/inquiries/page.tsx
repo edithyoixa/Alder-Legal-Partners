@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { readInquiries } from "@/lib/inquiry-store";
 import { isValidAdminSession } from "@/lib/admin-auth";
+import { personalize, readResponseTemplates } from "@/lib/response-catalog";
 
 export default async function AdminInquiriesPage() {
   const cookieStore = await cookies();
@@ -11,6 +12,7 @@ export default async function AdminInquiriesPage() {
   }
 
   const inquiries = await readInquiries();
+  const templates = await readResponseTemplates();
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-16">
@@ -19,9 +21,9 @@ export default async function AdminInquiriesPage() {
           <p className="text-xs uppercase tracking-[0.3em] text-gold">Admin</p>
           <h1 className="mt-2 text-3xl font-semibold text-forest-dark">Client inquiries & billing approvals</h1>
         </div>
-        <Link href="/admin" className="rounded-full border border-line px-4 py-2 text-sm text-forest-dark hover:border-forest">
+        <div className="flex gap-3"><Link href="/admin/responses" className="rounded-full bg-forest px-4 py-2 text-sm text-cream">Response catalog</Link><Link href="/admin" className="rounded-full border border-line px-4 py-2 text-sm text-forest-dark hover:border-forest">
           Back to dashboard
-        </Link>
+        </Link></div>
       </div>
 
       <div className="grid gap-6">
@@ -92,6 +94,20 @@ export default async function AdminInquiriesPage() {
                 </button>
               </form>
             </div>
+            <details className="mt-6 rounded-2xl bg-cream p-4">
+              <summary className="cursor-pointer font-semibold text-forest-dark">Compose response from catalog</summary>
+              <div className="mt-4 space-y-4">
+                {templates.filter((template) => template.inquiryType === inquiry.inquiryType || template.inquiryType === "general").map((template) => (
+                  <form key={template.id} action="/api/admin/inquiries/respond" method="post" className="rounded-2xl border border-line bg-paper p-4 space-y-3">
+                    <input type="hidden" name="id" value={inquiry.id} />
+                    <p className="text-sm font-semibold text-forest-dark">{template.name}</p>
+                    <input name="subject" defaultValue={personalize(template.subject, inquiry.name)} className="w-full rounded border border-line p-2 text-sm" />
+                    <textarea name="body" defaultValue={personalize(template.body, inquiry.name)} rows={6} className="w-full rounded border border-line p-2 text-sm" />
+                    <button className="rounded-full bg-forest px-4 py-2 text-sm text-cream">Send response</button>
+                  </form>
+                ))}
+              </div>
+            </details>
           </div>
         ))}
       </div>

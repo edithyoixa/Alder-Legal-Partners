@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import { getRedis } from "@/lib/redis";
 
 export type InquiryType = "general" | "contract" | "nda";
 export type InquiryStatus = "pending" | "approved" | "rejected" | "invoice_sent";
@@ -23,6 +24,7 @@ export type InquiryRecord = {
 };
 
 const STORE_PATH = path.join(process.cwd(), "lib", "inquiry-store.json");
+const REDIS_KEY = "alder:inquiries";
 
 const DEFAULT_RECORDS: InquiryRecord[] = [];
 
@@ -47,6 +49,13 @@ async function ensureStore() {
 }
 
 export async function readInquiries(): Promise<InquiryRecord[]> {
+  const redis = await getRedis();
+  if (redis) {
+    const value = await redis.get(REDIS_KEY);
+    if (!value) return [];
+    const data = JSON.parse(value) as InquiryRecord[];
+    return Array.isArray(data) ? data : [];
+  }
   await ensureStore();
   const raw = await fs.readFile(STORE_PATH, "utf8");
   try {
@@ -61,6 +70,11 @@ export async function readInquiries(): Promise<InquiryRecord[]> {
 }
 
 export async function writeInquiries(inquiries: InquiryRecord[]) {
+  const redis = await getRedis();
+  if (redis) {
+    await redis.set(REDIS_KEY, JSON.stringify(inquiries));
+    return;
+  }
   await ensureStore();
   await fs.writeFile(STORE_PATH, JSON.stringify(inquiries, null, 2), "utf8");
 }
