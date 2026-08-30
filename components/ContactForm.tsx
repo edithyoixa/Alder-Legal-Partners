@@ -56,6 +56,10 @@ export default function ContactForm() {
           {error}
         </div>
       )}
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="website">Website</label>
+        <input id="website" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
@@ -186,6 +190,9 @@ export default function ContactForm() {
       >
         {pending ? "Sending..." : "Send Request"}
       </button>
+      <p className="text-xs leading-5 text-ink-muted">
+        Do not send confidential information through this form. Submitting it does not create an attorney-client relationship.
+      </p>
     </form>
   );
 }

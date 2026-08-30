@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { phoneHref, readFirmSettings, writeFirmSettings } from "@/lib/firm-settings";
+import { isSameOrigin, isValidAdminSession } from "@/lib/admin-auth";
 
 export async function GET() {
   const settings = await readFirmSettings();
@@ -9,8 +10,11 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const cookieStore = await cookies();
-  if (!cookieStore.get("admin-auth")?.value) {
+  if (!isValidAdminSession(cookieStore.get("admin-auth")?.value)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   }
 
   const formData = await request.formData();
@@ -21,11 +25,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter a valid phone number." }, { status: 400 });
   }
 
-  try {
-    await writeFirmSettings({ phone });
-  } catch (error) {
-    console.error("Firm settings save error:", error);
-  }
+  await writeFirmSettings({ phone });
 
   return NextResponse.redirect(new URL("/admin?updated=phone", request.url));
 }

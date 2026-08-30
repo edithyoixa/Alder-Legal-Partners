@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageBanner from "@/components/PageBanner";
-import { CTAButton } from "@/components/ui";
 import { firm } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -36,6 +35,11 @@ export default async function AdminLoginPage({
           {params.error === "1" && (
             <div className="mb-6 rounded-3xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
               Invalid credentials. Please try again.
+            </div>
+          )}
+          {params.error === "config" && (
+            <div className="mb-6 rounded-3xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              Administrator access has not been configured. Set the required server environment variables before signing in.
             </div>
           )}
 
@@ -75,12 +79,6 @@ export default async function AdminLoginPage({
               </Link>
             </div>
           </form>
-
-          <div className="mt-10 rounded-3xl bg-forest-dark/5 p-6 text-sm text-ink-muted">
-            <p className="font-semibold text-forest-dark">Demo credentials</p>
-            <p className="mt-2">Username: <span className="font-semibold">admin</span></p>
-            <p>Password: <span className="font-semibold">lawfirm</span></p>
-          </div>
         </div>
       </section>
     </>

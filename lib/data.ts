@@ -231,8 +231,8 @@ export const offices: Office[] = [
     city: "Harborview",
     address1: "1122 Alder Street, Suite 580",
     address2: "Harborview, WA",
-    phone: "555-201-4477",
-    phoneHref: "tel:5552014477",
+    phone: "213-374-2390",
+    phoneHref: "tel:2133742390",
     hours: "Mon–Fri, 9:00 AM – 5:00 PM",
   },
   {

@@ -2,12 +2,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { readInquiries } from "@/lib/inquiry-store";
+import { isValidAdminSession } from "@/lib/admin-auth";
 
 export default async function AdminInquiriesPage() {
   const cookieStore = await cookies();
-  const authCookie = cookieStore.get("admin-auth");
-
-  if (!authCookie?.value) {
+  if (!isValidAdminSession(cookieStore.get("admin-auth")?.value)) {
     redirect("/admin/login");
   }
 
@@ -26,6 +25,11 @@ export default async function AdminInquiriesPage() {
       </div>
 
       <div className="grid gap-6">
+        {inquiries.length === 0 && (
+          <div className="rounded-[2rem] border border-line bg-paper p-8 text-sm text-ink-muted shadow-sm">
+            No client inquiries are stored in this environment.
+          </div>
+        )}
         {inquiries.map((inquiry) => (
           <div key={inquiry.id} className="rounded-[2rem] border border-line bg-paper p-6 shadow-sm">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">

@@ -1,23 +1,35 @@
 import { NextResponse } from "next/server";
-
-const ADMIN_USERNAME = "admin";
-const ADMIN_PASSWORD = "lawfirm";
+import {
+  createAdminSession,
+  isAdminConfigured,
+  isSameOrigin,
+  isValidAdminCredential,
+} from "@/lib/admin-auth";
 
 export async function POST(request: Request) {
-  const form = await request.formData();
-  const username = form.get("username");
-  const password = form.get("password");
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
 
-  if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+  const form = await request.formData();
+  const username = typeof form.get("username") === "string" ? String(form.get("username")).trim() : "";
+  const password = typeof form.get("password") === "string" ? String(form.get("password")) : "";
+
+  if (!isAdminConfigured()) {
+    return NextResponse.redirect(new URL("/admin/login?error=config", request.url));
+  }
+
+  if (isValidAdminCredential(username, password)) {
+    const session = createAdminSession();
     const response = NextResponse.redirect(new URL("/admin", request.url));
     response.cookies.set({
       name: "admin-auth",
-      value: "1",
+      value: session.value,
       path: "/",
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
-      maxAge: 60 * 60 * 24,
+      maxAge: session.expiresAt - Math.floor(Date.now() / 1000),
     });
     return response;
   }

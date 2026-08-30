@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { SectionHeading, LinkArrow } from "@/components/ui";
 import { practiceAreas } from "@/lib/data";
 import { practiceIcons } from "@/components/icons";

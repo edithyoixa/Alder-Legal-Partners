@@ -24,44 +24,7 @@ export type InquiryRecord = {
 
 const STORE_PATH = path.join(process.cwd(), "lib", "inquiry-store.json");
 
-const DEFAULT_RECORDS: InquiryRecord[] = [
-  {
-    id: "inq-1001",
-    name: "Olivia Martin",
-    company: "North Harbor Labs",
-    email: "olivia@northharborlabs.com",
-    phone: "+1 (415) 555-0141",
-    inquiryType: "contract",
-    timeline: "Need review within 10 days",
-    signerName: "Olivia Martin",
-    signatureMethod: "electronic",
-    message:
-      "We are reviewing a SaaS reseller agreement and need a risk review before execution. We would prefer a fast turnaround and electronic signature capability.",
-    createdAt: "2026-08-12T09:30:00.000Z",
-    status: "pending",
-    billingModel: "Fixed-fee review",
-    suggestedFee: "$1,250",
-    adminNote: "Awaiting partner approval",
-  },
-  {
-    id: "inq-1002",
-    name: "Daniel Brooks",
-    company: "Summit Transit",
-    email: "daniel@summittransit.co",
-    phone: "+1 (212) 555-0190",
-    inquiryType: "nda",
-    timeline: "Confidential review before meeting this week",
-    signerName: "Daniel Brooks",
-    signatureMethod: "docusign",
-    message:
-      "We need an NDA reviewed before a vendor meeting and would prefer an electronic sign-off process.",
-    createdAt: "2026-08-13T14:15:00.000Z",
-    status: "approved",
-    billingModel: "Fixed-fee NDA review",
-    suggestedFee: "$750",
-    adminNote: "Approved for document review",
-  },
-];
+const DEFAULT_RECORDS: InquiryRecord[] = [];
 
 export function suggestBilling(inquiryType: InquiryType | string) {
   switch (inquiryType) {

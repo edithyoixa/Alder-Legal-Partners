@@ -6,6 +6,7 @@ import PageBanner from "@/components/PageBanner";
 import { CTAButton, SectionHeading } from "@/components/ui";
 import { blogPosts, cases, lawyers, offices, practiceAreas, firm } from "@/lib/data";
 import { readFirmSettings } from "@/lib/firm-settings";
+import { isValidAdminSession } from "@/lib/admin-auth";
 
 export const metadata: Metadata = {
   title: `Admin | ${firm.name}`,
@@ -13,8 +14,7 @@ export const metadata: Metadata = {
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ updated?: string }> }) {
   const cookieStore = await cookies();
-  const authCookie = cookieStore.get("admin-auth");
-  if (!authCookie?.value) {
+  if (!isValidAdminSession(cookieStore.get("admin-auth")?.value)) {
     redirect("/admin/login");
   }
 
@@ -99,10 +99,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <div className="mt-6 grid gap-4">
                 {[
                   { label: "Review inquiries and approvals", href: "/admin/inquiries" },
-                  { label: "Edit practice area content", href: "/practice-areas" },
-                  { label: "Update attorney profiles", href: "/lawyers" },
-                  { label: "Review case studies", href: "/cases" },
-                  { label: "Publish blog insights", href: "/blog" },
+                  { label: "View practice area content", href: "/practice-areas" },
+                  { label: "View attorney profiles", href: "/lawyers" },
+                  { label: "View case studies", href: "/cases" },
+                  { label: "View blog insights", href: "/blog" },
                 ].map((item) => (
                   <Link
                     key={item.label}
@@ -181,13 +181,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <div className="rounded-3xl bg-cream/90 p-5">
                 <p className="font-semibold text-forest-dark">Site source</p>
                 <p className="mt-2 text-ink-muted">
-                  Current content is driven from the project data source in <code className="rounded bg-paper px-1 py-0.5 text-xs">/lib/data.ts</code>. For a complete CMS experience, this console can be connected to a headless backend.
+                  Current content is driven from the project data source in <code className="rounded bg-paper px-1 py-0.5 text-xs">/lib/data.ts</code>. Edit it through the source repository until a managed CMS is connected.
                 </p>
               </div>
               <div className="rounded-3xl bg-cream/90 p-5">
                 <p className="font-semibold text-forest-dark">Next improvement</p>
                 <p className="mt-2 text-ink-muted">
-                  Add content editing, role-based access, and secure publishing controls directly from this admin console.
+                  Connect a managed CMS before enabling content editing and publishing controls in this console.
                 </p>
               </div>
               <div className="rounded-3xl bg-cream/90 p-5">
@@ -195,22 +195,22 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <ul className="mt-3 space-y-2 text-sm">
                   <li>
                     <Link href="/practice-areas" className="text-forest hover:text-gold">
-                      Manage Practice Areas
+                      View Practice Areas
                     </Link>
                   </li>
                   <li>
                     <Link href="/lawyers" className="text-forest hover:text-gold">
-                      Manage Attorneys
+                      View Attorneys
                     </Link>
                   </li>
                   <li>
                     <Link href="/cases" className="text-forest hover:text-gold">
-                      Manage Cases
+                      View Cases
                     </Link>
                   </li>
                   <li>
                     <Link href="/blog" className="text-forest hover:text-gold">
-                      Manage Blog
+                      View Blog
                     </Link>
                   </li>
                 </ul>

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { addInquiry, readInquiries, updateInquiryStatus, type InquiryType } from "@/lib/inquiry-store";
+import { cookies } from "next/headers";
+import { readInquiries, updateInquiryStatus } from "@/lib/inquiry-store";
+import { isSameOrigin, isValidAdminSession } from "@/lib/admin-auth";
 
 type InquiryAction = "approve" | "reject" | "invoice";
 
@@ -17,12 +19,27 @@ function isInquiryAction(action: string): action is InquiryAction {
   return action === "approve" || action === "reject" || action === "invoice";
 }
 
+async function isAuthorized() {
+  return isValidAdminSession((await cookies()).get("admin-auth")?.value);
+}
+
 export async function GET() {
+  if (!await isAuthorized()) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const inquiries = await readInquiries();
   return NextResponse.json({ inquiries });
 }
 
 export async function POST(request: Request) {
+  if (!await isAuthorized()) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
+
   let body: Record<string, unknown>;
 
   try {
@@ -34,38 +51,22 @@ export async function POST(request: Request) {
   const action = String(body.action || "").trim();
   const id = String(body.id || "").trim();
 
-  if (id && isInquiryAction(action)) {
-    const updated = await updateInquiryStatus(id, action);
-    return NextResponse.json({ ok: true, inquiries: updated });
-  }
-
-  if (id) {
+  if (!id || !isInquiryAction(action)) {
     return NextResponse.json({ error: "Invalid inquiry action" }, { status: 400 });
   }
 
-  const inquiryType = (String(body.inquiryType || "general").trim() as InquiryType) || "general";
-
-  const entry = {
-    name: String(body.name || "").trim(),
-    company: String(body.company || "").trim(),
-    email: String(body.email || "").trim(),
-    phone: String(body.phone || "").trim(),
-    inquiryType,
-    timeline: String(body.timeline || "").trim(),
-    signerName: String(body.signerName || "").trim(),
-    signatureMethod: String(body.signatureMethod || "electronic").trim(),
-    message: String(body.message || "").trim(),
-  };
-
-  if (!entry.name || !entry.email || !entry.message) {
-    return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
-  }
-
-  const created = await addInquiry(entry);
-  return NextResponse.json({ ok: true, inquiry: created });
+  await updateInquiryStatus(id, action);
+  return NextResponse.redirect(new URL("/admin/inquiries", request.url), 303);
 }
 
 export async function PATCH(request: Request) {
+  if (!await isAuthorized()) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
+
   let body: Record<string, unknown>;
 
   try {
