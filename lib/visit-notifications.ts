@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { Resend } from "resend";
 import { getRedis } from "@/lib/redis";
+import { brandedEmail, escapeHtml } from "@/lib/email-template";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const VISITOR_TTL_SECONDS = 60 * 10;
@@ -30,6 +31,11 @@ export async function notifyOfVisit(request: Request, pathname: string) {
     to: [to],
     subject: "New visitor on Alder Legal Partners",
     text: `A new visitor opened ${pathname} on alderlegalpartners.com.`,
+    html: brandedEmail(
+      "Live site activity",
+      "A new visitor arrived",
+      `<p style="margin:0;font-size:16px;line-height:1.6;">A visitor opened <strong>${escapeHtml(pathname)}</strong>.</p><p style="margin:20px 0 0;font-size:14px;color:#58686a;">This alert contains no personally identifying visitor information.</p>`
+    ),
   });
   if (response.error) {
     throw new Error(response.error.message || "Failed to send visit notification.");
