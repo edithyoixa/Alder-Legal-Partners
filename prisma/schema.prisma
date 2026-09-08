@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CharterRequest {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  phone       String?
+  departure   String
+  destination String
+  departureAt DateTime?
+  passengers  Int?
+  message     String?
+  status      InquiryStatus @default(NEW)
+  createdAt   DateTime @default(now())
+  auditEvents AuditEvent[]
+}
+
+model PartnerInquiry {
+  id           String   @id @default(cuid())
+  name         String
+  organization String
+  email        String
+  phone        String?
+  interest     String
+  investment   String?
+  message      String?
+  status       InquiryStatus @default(NEW)
+  createdAt    DateTime @default(now())
+  auditEvents  AuditEvent[]
+}
+
+model Aircraft {
+  id        String   @id @default(cuid())
+  name      String
+  category  String
+  passengers Int
+  rangeNm   Int
+  imageUrl  String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  auditEvents AuditEvent[]
+}
+
+model AuditEvent {
+  id               String   @id @default(cuid())
+  actor            String
+  action           String
+  entityType       String
+  entityId         String?
+  ipAddress        String?
+  createdAt        DateTime @default(now())
+  aircraftId       String?
+  charterRequestId String?
+  partnerInquiryId String?
+  aircraft         Aircraft?       @relation(fields: [aircraftId], references: [id], onDelete: SetNull)
+  charterRequest   CharterRequest? @relation(fields: [charterRequestId], references: [id], onDelete: SetNull)
+  partnerInquiry   PartnerInquiry? @relation(fields: [partnerInquiryId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CLOSED
+}
